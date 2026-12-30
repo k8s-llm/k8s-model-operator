@@ -3,6 +3,7 @@ package controller
 import (
 	llmmodelv1alpha1 "host-llm.io/k8s-model-operator/api/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
+	logf "sigs.k8s.io/controller-runtime/pkg/log"
 )
 
 const (
@@ -20,8 +21,11 @@ func compareInitContainer(initContainer1 []corev1.Container, initContainer2 []co
 func (r *ModelReconciler) desiredInitContainers(model *llmmodelv1alpha1.Model, mountPath string, modelPath string) []corev1.Container {
 	roMountPath := mountPath + "/ro/" + modelPath
 	rwMountPath := mountPath + "/rw/" + modelPath
+	log := logf.Log
 	var initContainers []corev1.Container
-	if model.Spec.Provider == "Ollama" {
+	log.Info("Creating init container")
+	if model.Spec.Provider == llmmodelv1alpha1.OllamaProvider {
+		log.Info("Using Ollama provider init container")
 		initContainers = []corev1.Container{
 			{
 				Name:  "setup-ollama",
@@ -29,7 +33,7 @@ func (r *ModelReconciler) desiredInitContainers(model *llmmodelv1alpha1.Model, m
 				Command: []string{
 					"sh",
 					"-c",
-					"mkdir -p " + rwMountPath + "\nln -s " + roMountPath + "/blob " + rwMountPath + "/blob\n",
+					"mkdir -p " + rwMountPath + "\nln -s " + roMountPath + "/blob " + rwMountPath + "/blob\ntouch " + rwMountPath + "/file.txt",
 				},
 				Env: []corev1.EnvVar{
 					{
@@ -50,6 +54,7 @@ func (r *ModelReconciler) desiredInitContainers(model *llmmodelv1alpha1.Model, m
 				},
 			},
 		}
+		log.Info("Verifying command", "initContainer[0].Command[2]", initContainers[0].Command[2])
 	}
 	return (initContainers)
 
