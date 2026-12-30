@@ -188,6 +188,10 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 									MountPath: mountPath,
 									Name:      "models-ro",
 								},
+								{
+									MountPath: mountPath + "/manifests",
+									Name:      "manifests",
+								},
 							},
 						},
 					},
@@ -199,6 +203,12 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 									ClaimName: persistentVolumeClaim,
 									ReadOnly:  true,
 								},
+							},
+						},
+						{
+							Name: "manifests",
+							VolumeSource: corev1.VolumeSource{
+								EmptyDir: &corev1.EmptyDirVolumeSource{},
 							},
 						},
 					},
