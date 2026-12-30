@@ -74,8 +74,10 @@ func volumeRelatedEqual(d1 *appsv1.Deployment, d2 *appsv1.Deployment) bool {
 			vol1 := d1.Spec.Template.Spec.Volumes[index]
 			vol2 := d2.Spec.Template.Spec.Volumes[index]
 			resp := vol1.Name == vol2.Name
-			resp = resp && (vol1.PersistentVolumeClaim.ClaimName == vol2.PersistentVolumeClaim.ClaimName)
-			resp = resp && (vol1.PersistentVolumeClaim.ReadOnly == vol2.PersistentVolumeClaim.ReadOnly)
+			if vol1.PersistentVolumeClaim != nil {
+				resp = resp && (vol1.PersistentVolumeClaim.ClaimName == vol2.PersistentVolumeClaim.ClaimName)
+				resp = resp && (vol1.PersistentVolumeClaim.ReadOnly == vol2.PersistentVolumeClaim.ReadOnly)
+			}
 			if !resp {
 				return resp
 			}
