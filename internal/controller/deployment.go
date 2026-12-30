@@ -189,7 +189,7 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 									Name:      "models-ro",
 								},
 								{
-									MountPath: mountPath + "/manifests",
+									MountPath: mountPath + "/manifests-v2",
 									Name:      "manifests",
 								},
 							},
