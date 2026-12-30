@@ -193,7 +193,7 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 									Name:      MODELS_RO_VOLUME,
 								},
 								{
-									MountPath: mountPath + "/rw",
+									MountPath: mountPath + "/rw/" + modelPath,
 									Name:      OLLAMA_MANIFESTS_VOLUME,
 								},
 							},
