@@ -3,7 +3,6 @@ package controller
 import (
 	"cmp"
 	"reflect"
-	"strings"
 
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
@@ -177,7 +176,7 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 							Env: []corev1.EnvVar{
 								{
 									Name:  "OLLAMA_MODELS",
-									Value: mountPath + "/rw/" + strings.ToLower(string(model.Spec.Provider)),
+									Value: mountPath + "/rw/" + modelPath,
 								},
 							},
 							// TODO: Add environment variables or command to load the specific model based on model.Spec.LLMModel and model.Spec.Provider
