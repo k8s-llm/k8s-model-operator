@@ -44,7 +44,7 @@ func (r *ModelReconciler) desiredInitContainers(model *llmmodelv1alpha1.Model, m
 
 				VolumeMounts: []corev1.VolumeMount{
 					{
-						MountPath: roMountPath,
+						MountPath: mountPath + "/ro/",
 						Name:      MODELS_RO_VOLUME,
 					},
 					{
