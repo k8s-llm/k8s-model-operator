@@ -33,7 +33,7 @@ func (r *ModelReconciler) desiredInitContainers(model *llmmodelv1alpha1.Model, m
 				Command: []string{
 					"sh",
 					"-c",
-					"mkdir -p " + rwMountPath + "; ln -s " + roMountPath + "/blobs " + rwMountPath + "/blobs; touch " + rwMountPath + "/file.txt",
+					"mkdir -p " + rwMountPath + "; ln -s " + roMountPath + "/blobs " + rwMountPath + "/blobs; cp -a " + roMountPath + "/manifests " + rwMountPath + "/manifests 2>/dev/null || true",
 				},
 				Env: []corev1.EnvVar{
 					{
