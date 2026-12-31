@@ -16,7 +16,9 @@ import (
 )
 
 const (
-	imageLatest = "latest"
+	imageLatest             = "latest"
+	OLLAMA_MANIFESTS_VOLUME = "manifests"
+	MODELS_RO_VOLUME        = "models-ro"
 )
 
 func imageAndVersion(modelProvider llmmodelv1alpha1.Provider) map[string]string {
@@ -74,8 +76,10 @@ func volumeRelatedEqual(d1 *appsv1.Deployment, d2 *appsv1.Deployment) bool {
 			vol1 := d1.Spec.Template.Spec.Volumes[index]
 			vol2 := d2.Spec.Template.Spec.Volumes[index]
 			resp := vol1.Name == vol2.Name
-			resp = resp && (vol1.PersistentVolumeClaim.ClaimName == vol2.PersistentVolumeClaim.ClaimName)
-			resp = resp && (vol1.PersistentVolumeClaim.ReadOnly == vol2.PersistentVolumeClaim.ReadOnly)
+			if vol1.PersistentVolumeClaim != nil {
+				resp = resp && (vol1.PersistentVolumeClaim.ClaimName == vol2.PersistentVolumeClaim.ClaimName)
+				resp = resp && (vol1.PersistentVolumeClaim.ReadOnly == vol2.PersistentVolumeClaim.ReadOnly)
+			}
 			if !resp {
 				return resp
 			}
@@ -172,7 +176,7 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 							Env: []corev1.EnvVar{
 								{
 									Name:  "OLLAMA_MODELS",
-									Value: mountPath + "/" + modelPath,
+									Value: mountPath + "/rw/" + modelPath,
 								},
 							},
 							// TODO: Add environment variables or command to load the specific model based on model.Spec.LLMModel and model.Spec.Provider
@@ -185,20 +189,31 @@ func (r *ModelReconciler) desiredDeploymentForModel(model *llmmodelv1alpha1.Mode
 							},
 							VolumeMounts: []corev1.VolumeMount{
 								{
-									MountPath: mountPath,
-									Name:      "models-ro",
+									MountPath: mountPath + "/ro",
+									Name:      MODELS_RO_VOLUME,
+								},
+								{
+									MountPath: mountPath + "/rw/" + modelPath,
+									Name:      OLLAMA_MANIFESTS_VOLUME,
 								},
 							},
 						},
 					},
+					InitContainers: r.desiredInitContainers(model, mountPath, modelPath),
 					Volumes: []corev1.Volume{
 						{
-							Name: "models-ro",
+							Name: MODELS_RO_VOLUME,
 							VolumeSource: corev1.VolumeSource{
 								PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
 									ClaimName: persistentVolumeClaim,
 									ReadOnly:  true,
 								},
+							},
+						},
+						{
+							Name: OLLAMA_MANIFESTS_VOLUME,
+							VolumeSource: corev1.VolumeSource{
+								EmptyDir: &corev1.EmptyDirVolumeSource{},
 							},
 						},
 					},
